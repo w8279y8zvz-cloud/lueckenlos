@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lückenlos Ferienplaner</title>
+<meta name="claude:search" content="Gratis Web-App mit Landingpage für Eltern in der Schweiz: Schulferien eintragen, jedem Ferientag eine Betreuungsperson zuweisen und offene Betreuungslücken sofort sehen. Sonniger Ferienkalender mit farbigen Tagen, Ferientage-Konto pro Elternteil. Familienkalender, Ferienbetreuungsplaner, Betreuungsplan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#10222a);--ink:light-dark(#0e2a33,#f3efe6);--sun:#ffcf3a;--sea:light-dark(#0e5b6b,#0b3b47);--gap:#e8432c;--card:light-dark(#ffffff,#173440);--line:light-dark(#e8dfcc,#2a4b57);--soft:light-dark(#5b6d70,#b5c4c6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0 0 .4em;font-weight:900}
+h2{font-size:clamp(28px,4vw,42px)}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gap);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:800;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink)}
+.note{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--sun);color:#0e2a33}
+nav .wrap{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap}
+nav b{font-size:22px;font-weight:900;margin-right:auto}
+nav a{color:#0e2a33;font-weight:700;text-decoration:none;padding:8px 0}
+nav .links{display:flex;gap:18px}
+@media(max-width:560px){nav .links{display:none}}
+</style>
+<nav><div class="wrap band" style="padding-block:0">
+  <b>Lückenlos</b>
+  <span class="links"><a href="#planer">Planer</a><a href="#so-gehts">So geht's</a></span>
+  <a class="btn" href="#planer" style="background:#0e2a33;color:#fff;border-color:#0e2a33">Ausprobieren</a>
+</div></nav>
+
+<style>
+.hero{background:var(--sun);color:#0e2a33}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(36px,5.4vw,58px)}
+.hero p{font-size:19px;max-width:34em}
+.hero .btn{background:#0e2a33;color:#fff;border-color:#0e2a33}
+.hero .btn.ghost{background:transparent;color:#0e2a33}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<header class="hero band">
+  <div class="wrap">
+    <div>
+      <h1>Schulferien sind länger als deine Ferien.</h1>
+      <p>Lückenlos zeigt dir auf einen Blick, wer welchen Ferientag übernimmt, wie viele Ferientage du noch hast und wo es noch eine Lücke gibt.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px">
+        <a class="btn" href="#planer">Planer ausprobieren</a>
+      </div>
+    </div>
+    <svg viewBox="0 0 560 340" role="img" aria-label="Ein Schuljahr als Band: Ferienwochen sind farbig nach Betreuungsperson, zwei Wochen sind rot als Lücke markiert">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#ffcf3a"/></linearGradient>
+        <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#fff"/><rect width="4" height="10" fill="#e8432c"/></pattern>
+      </defs>
+      <circle cx="470" cy="70" r="54" fill="#ffb200"/><circle cx="458" cy="58" r="40" fill="#ffd95a"/>
+      <path d="M40 92c10-22 44-22 54-4 16-10 38 0 36 18H40z" fill="#fff" opacity=".9"/>
+      <rect x="20" y="150" width="520" height="150" rx="22" fill="#fff"/>
+      <rect x="20" y="286" width="520" height="14" rx="7" fill="#0e2a33" opacity=".12"/>
+      <text x="44" y="184" font-family="Nunito,sans-serif" font-weight="900" font-size="20" fill="#0e2a33">Schuljahr 2027</text>
+      <g font-family="Nunito,sans-serif" font-size="13" fill="#5b6d70">
+        <text x="44" y="282">Feb</text><text x="146" y="282">Apr</text><text x="262" y="282">Jul</text><text x="350" y="282">Aug</text><text x="410" y="282">Okt</text><text x="482" y="282">Dez</text>
+      </g>
+      <g>
+        <rect x="44" y="204" width="34" height="56" rx="8" fill="#2f7dd1"/><rect x="82" y="204" width="34" height="56" rx="8" fill="#8b5cf6"/>
+        <rect x="146" y="204" width="34" height="56" rx="8" fill="#ff8a3d"/><rect x="184" y="204" width="34" height="56" rx="8" fill="#14a39a"/>
+        <rect x="244" y="204" width="34" height="56" rx="8" fill="#14a39a"/><rect x="282" y="204" width="34" height="56" rx="8" fill="#f2b705"/><rect x="320" y="204" width="34" height="56" rx="8" fill="#f2b705"/><rect x="358" y="204" width="34" height="56" rx="8" fill="#2f7dd1"/>
+        <rect x="396" y="204" width="34" height="56" rx="8" fill="url(#hatch)" stroke="#e8432c" stroke-width="3"/>
+        <rect x="440" y="204" width="34" height="56" rx="8" fill="#8b5cf6"/><rect x="478" y="204" width="34" height="56" rx="8" fill="#ff8a3d"/>
+      </g>
+      <path d="M413 196v-34" stroke="#e8432c" stroke-width="3"/>
+      <rect x="352" y="130" width="122" height="34" rx="17" fill="#e8432c"/>
+      <text x="413" y="153" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="16" fill="#fff">5 Tage Lücke</text>
+    </svg>
+  </div>
+</header>
+
+<style>
+.facts{background:var(--sea);color:#fff}
+.facts .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.facts strong{display:block;font-size:clamp(34px,5vw,52px);font-weight:900;line-height:1;color:var(--sun)}
+.facts p{margin:.5em 0 0}
+.facts .src{grid-column:1/-1;font-size:13px;opacity:.8;margin:0}
+@media(max-width:700px){.facts .wrap{grid-template-columns:1fr}}
+</style>
+<section class="facts band">
+  <div class="wrap">
+    <div><strong>13–14 Wochen</strong><p>Schulferien pro Jahr, je nach Kanton und Gemeinde.</p></div>
+    <div><strong>4 Wochen</strong><p>gesetzlicher Ferienanspruch pro Elternteil, unter 20 Jahren 5 Wochen.</p></div>
+    <div><strong>3–6 Wochen</strong><p>bleiben offen, selbst wenn beide Eltern ihre Ferien nacheinander beziehen und nie gemeinsam verreisen.</p></div>
+    <p class="src">Quellen: Ländervergleich der WKO Vorarlberg (Schweiz: rund 42 Sommerferientage und 56 Ferientage unter dem Jahr); Art. 329a OR. Die Lücke ist eine Rechnung, keine Erhebung.</p>
+  </div>
+</section>
+
+<style>
+#planer .wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+@media(max-width:900px){#planer .wrap{grid-template-columns:1fr}}
+.tools{position:sticky;top:60px;z-index:3;background:var(--bg);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{flex:none}
+@media(max-width:600px){.tools{flex-wrap:nowrap;overflow-x:auto}}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;display:inline-flex;align-items:center;gap:8px}
+.chip i{width:16px;height:16px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.period{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin-top:16px}
+.period header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.period h3{font-size:22px;margin:0}
+.tag{font-size:14px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--gap);color:#fff}
+.tag.ok{background:#14a39a}
+.wk{display:grid;grid-template-columns:72px repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.wk.head span{font-size:13px;color:var(--soft);text-align:center;font-weight:700}
+.fill{min-height:48px;border-radius:12px;border:2px dashed var(--line);background:transparent;color:var(--ink);font-size:13px;font-weight:800;line-height:1.15;padding:2px}
+.day{min-height:48px;border-radius:12px;border:2px solid transparent;font-weight:800;line-height:1.1;padding:2px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.day small{font-size:13px;font-weight:700;opacity:.95;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.day.gap{color:var(--gap);border-color:var(--gap);background:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--gap) 18%,transparent) 6px 10px)}
+.day.out{visibility:hidden}
+aside .box{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px}
+.big{font-size:52px;font-weight:900;line-height:1;color:var(--gap)}
+.big.ok{color:#14a39a}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 12px}
+.bar span{display:block;height:100%}
+.row{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.warn{color:var(--gap)}
+details{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 18px;margin-top:16px}
+summary{font-weight:900;cursor:pointer;min-height:32px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.form input,.form select{min-height:44px;font-size:16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.list{list-style:none;padding:0;margin:10px 0 0}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.x{min-width:44px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:900}
+textarea{width:100%;min-height:160px;font:14px/1.4 ui-monospace,monospace;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+</style>
+<section id="planer" class="band">
+  <div class="wrap">
+    <div>
+      <h2>Euer Ferienjahr</h2>
+      <p style="margin:0">Wähle unten eine Person und tippe auf die Tage, die sie übernimmt. Ein Tipp auf «Woche» füllt die ganze Woche.</p>
+      <p class="note" style="margin:.3em 0 0">Keine Anmeldung nötig: Dein Plan bleibt auf diesem Gerät gespeichert. <span id="sampleNote">Du siehst gerade Beispieldaten für ein fiktives Schuljahr 2027.</span></p>
+      <div class="tools" id="brush" role="toolbar" aria-label="Betreuungsperson wählen"></div>
+      <div id="start" class="period" hidden><h3>Los geht's</h3><p style="margin:.4em 0 1em">Trag zuerst die Ferien eurer Schule ein. Die Daten findest du im Ferienplan deiner Gemeinde oder Schule.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="goSetup">Ferien eintragen</button><button class="btn ghost" type="button" id="showSample">Beispiel ansehen</button></div></div>
+      <div id="periods"></div>
+      <details id="setup">
+        <summary>Ferien und Personen anpassen</summary>
+        <h3 style="font-size:18px;margin-top:14px">Ferienzeiten</h3>
+        <ul class="list" id="plist"></ul>
+        <form class="form" id="pform">
+          <input id="pname" placeholder="z. B. Herbstferien" aria-label="Name der Ferien" required>
+          <input id="pstart" type="date" aria-label="Erster Ferientag" required>
+          <input id="pend" type="date" aria-label="Letzter Ferientag" required>
+          <button class="btn" type="submit">Ferien hinzufügen</button>
+        </form>
+        <h3 style="font-size:18px;margin-top:18px">Personen und Angebote</h3>
+        <ul class="list" id="mlist"></ul>
+        <form class="form" id="mform">
+          <input id="mname" placeholder="z. B. Gotti" aria-label="Name" required>
+          <select id="mkind" aria-label="Art">
+            <option value="other">Betreuung (ohne Ferienkonto)</option>
+            <option value="parent">Elternteil (mit Ferienkonto)</option>
+          </select>
+          <input id="mbudget" type="number" min="0" max="60" value="20" aria-label="Ferientage pro Jahr">
+          <button class="btn" type="submit">Person hinzufügen</button>
+        </form>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+          <button class="btn ghost" type="button" id="clearAll">Alle Zuteilungen löschen</button>
+          <button class="btn ghost" type="button" id="resetSample">Beispiel laden</button>
+          <button class="btn ghost" type="button" id="emptyStart">Leer neu beginnen</button>
+        </div>
+        <h3 style="font-size:18px;margin-top:18px">Sichern und auf ein anderes Gerät übertragen</h3>
+        <p style="margin:0 0 10px">Kopiere den Sicherungscode, zum Beispiel in eine Notiz, und füge ihn auf dem anderen Gerät hier ein.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn ghost" type="button" id="backup">Sicherungscode kopieren</button>
+          <button class="btn ghost" type="button" id="restore">Sicherungscode laden</button>
+        </div>
+        <textarea id="backupBox" hidden aria-label="Sicherungscode" style="margin-top:10px"></textarea>
+        <p class="note" id="backupMsg" aria-live="polite"></p>
+      </details>
+    </div>
+    <aside>
+      <div class="box">
+        <div class="big" id="gapBig">–</div>
+        <div style="font-weight:800" id="gapText">Tage ohne Betreuung</div>
+        <div class="bar" style="height:16px;margin-top:12px"><span id="covBar" style="background:#14a39a;width:0"></span></div>
+        <div class="note" id="covText"></div>
+      </div>
+      <div class="box">
+        <h3 style="font-size:20px">Ferientage-Konto</h3>
+        <div id="budgets"></div>
+        <p class="note" style="margin:0">Familienferien zählen bei beiden Eltern.</p>
+      </div>
+      <div class="box">
+        <h3 style="font-size:20px">Plan teilen</h3>
+        <p style="margin:0 0 10px">Kopiere die Übersicht für den Familienchat oder die Grosseltern.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" type="button" id="copy">Übersicht kopieren</button>
+          <button class="btn ghost" type="button" id="undo">Rückgängig</button>
+        </div>
+        <p class="note" id="copyMsg" aria-live="polite"></p>
+        <textarea id="copyBox" hidden aria-label="Übersicht zum Kopieren"></textarea>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+#so-gehts{background:var(--card)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:20px}
+.steps div{border-top:6px solid var(--sun);padding-top:14px}
+.steps b{font-size:22px;font-weight:900;display:block;margin-bottom:6px}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+</style>
+<section id="so-gehts" class="band">
+  <div class="wrap">
+    <h2>In zehn Minuten zum Ferienplan</h2>
+    <div class="steps">
+      <div><b>Ferien eintragen</b>Schulferien, Brückentage und Weiterbildungstage der Schule. In der fertigen App kommen sie direkt aus dem Ferienplan deiner Gemeinde.</div>
+      <div><b>Betreuung verteilen</b>Eltern, Grosseltern, Ferienhort, Lager oder Familienferien. Das Ferienkonto zeigt, wer noch wie viele Tage hat.</div>
+      <div><b>Lücken schliessen</b>Rote Tage sind offen. Früh sichtbar heisst: Lager rechtzeitig buchen, Ferien beim Arbeitgeber früh eingeben.</div>
+    </div>
+  </div>
+</section>
+
+<footer class="band note" style="padding-block:24px">
+  <div class="wrap">Lückenlos · Dein Plan wird nur auf deinem Gerät gespeichert, nicht auf einem Server. Es braucht keine Namen von Kindern.</div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const K='lueckenlos-v1';
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const short=s=>{const d=parse(s);return `${d.getDate()}.${d.getMonth()+1}.`};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const palette=['#ff8a3d','#2f7dd1','#8b5cf6','#14a39a','#f2b705','#d9467a','#5a7d1a','#7a5230'];
+const WD=['Mo','Di','Mi','Do','Fr'];
+
+function days(p){
+  const out=[];const e=parse(p.end);
+  for(let d=parse(p.start);d<=e;d.setDate(d.getDate()+1)){const w=d.getDay();if(w>0&&w<6)out.push(key(d))}
+  return out;
+}
+function weeks(p){
+  const map=new Map();
+  for(const k of days(p)){const d=parse(k);const m=new Date(d);m.setDate(d.getDate()-(d.getDay()+6)%7);const mk=key(m);if(!map.has(mk))map.set(mk,[]);map.get(mk).push(k)}
+  return [...map].map(([mon,list])=>({mon,list}));
+}
+
+function empty(){return {people:[
+    {id:'p1',name:'Elternteil 1',color:'#ff8a3d',kind:'parent',budget:25},
+    {id:'p2',name:'Elternteil 2',color:'#2f7dd1',kind:'parent',budget:25},
+    {id:'p5',name:'Familienferien',color:'#f2b705',kind:'family',budget:null},
+    {id:'p3',name:'Grosseltern',color:'#8b5cf6',kind:'other',budget:null}],periods:[],assign:{},brush:'p1',sample:false}}
+function sample(){
+  const s={people:[
+    {id:'p1',name:'Mama',color:'#ff8a3d',kind:'parent',budget:25},
+    {id:'p2',name:'Papa',color:'#2f7dd1',kind:'parent',budget:25},
+    {id:'p5',name:'Familienferien',color:'#f2b705',kind:'family',budget:null},
+    {id:'p3',name:'Grosseltern',color:'#8b5cf6',kind:'other',budget:null},
+    {id:'p4',name:'Ferienhort',color:'#14a39a',kind:'other',budget:null}],
+  periods:[
+    {id:'f1',name:'Sportferien',start:'2027-02-08',end:'2027-02-19'},
+    {id:'f2',name:'Frühlingsferien',start:'2027-04-19',end:'2027-04-30'},
+    {id:'f3',name:'Sommerferien',start:'2027-07-12',end:'2027-08-13'},
+    {id:'f4',name:'Herbstferien',start:'2027-10-04',end:'2027-10-15'},
+    {id:'f5',name:'Weihnachtsferien',start:'2027-12-20',end:'2027-12-31'}],
+  assign:{},brush:'p1',sample:true};
+  const plan={f1:[['p2'],['p3',3]],f2:[['p1'],['p4']],f3:[['p4'],['p5'],['p5'],['p2'],[null]],f4:[['p3'],['p1']],f5:[['p3',3],['p5']]};
+  for(const p of s.periods){weeks(p).forEach((w,i)=>{const r=plan[p.id][i];if(!r||!r[0])return;w.list.slice(0,r[1]??5).forEach(k=>s.assign[k]=r[0])})}
+  return s;
+}
+
+let state,undo=[];
+function save(){try{localStorage.setItem(K,JSON.stringify(state))}catch(e){}}
+function load(){try{const v=JSON.parse(localStorage.getItem(K));return v&&v.people&&v.periods?v:null}catch(e){return null}}
+const person=id=>state.people.find(p=>p.id===id);
+
+function used(){
+  const u={};state.people.forEach(p=>u[p.id]=0);
+  const inP=new Set(state.periods.flatMap(days));
+  for(const[k,id]of Object.entries(state.assign)){if(!inP.has(k)||!person(id))continue;const p=person(id);
+    if(p.kind==='family')state.people.filter(x=>x.kind==='parent').forEach(x=>u[x.id]++);
+    else u[id]++;
+    if(p.kind==='family')u[id]++}
+  return u;
+}
+
+function renderBrush(){
+  $('brush').innerHTML=state.people.map(p=>`<button class="chip" type="button" data-brush="${esc(p.id)}" aria-pressed="${state.brush===p.id}"><i style="background:${esc(p.color)}"></i>${esc(p.name)}</button>`).join('')+
+  `<button class="chip" type="button" data-brush="none" aria-pressed="${state.brush==='none'}"><i style="border:2px dashed var(--gap)"></i>Leeren</button>`;
+}
+
+function renderPeriods(){
+  const sorted=[...state.periods].sort((a,b)=>a.start.localeCompare(b.start));
+  $('periods').innerHTML=sorted.map(p=>{
+    const ds=days(p);const g=ds.filter(k=>!person(state.assign[k])).length;
+    const rows=weeks(p).map(w=>{
+      const m=parse(w.mon);
+      const cells=[0,1,2,3,4].map(i=>{const d=new Date(m);d.setDate(m.getDate()+i);const k=key(d);
+        if(!w.list.includes(k))return `<span class="day out"></span>`;
+        const who=person(state.assign[k]);
+        return who?`<button type="button" class="day" data-day="${k}" style="background:${esc(who.color)}" aria-label="${WD[i]} ${d.getDate()}.${d.getMonth()+1}.: ${esc(who.name)}">${d.getDate()}.<small>${esc(who.name)}</small></button>`
+                  :`<button type="button" class="day gap" data-day="${k}" aria-label="${WD[i]} ${d.getDate()}.${d.getMonth()+1}.: Lücke">${d.getDate()}.<small>offen</small></button>`}).join('');
+      return `<div class="wk"><button type="button" class="fill" data-week="${esc(p.id)}|${w.mon}">Woche<br>ab ${short(w.mon)}</button>${cells}</div>`}).join('');
+    return `<article class="period"><header><h3>${esc(p.name)}</h3><span class="note">${short(p.start)} – ${short(p.end)} · ${ds.length} Tage</span><span class="tag ${g?'':'ok'}">${g?g+' Tage offen':'lückenlos'}</span></header>
+      <div class="wk head"><span></span>${WD.map(x=>`<span>${x}</span>`).join('')}</div>${rows}</article>`}).join('');
+}
+
+function renderStats(){
+  const all=state.periods.flatMap(days);const total=new Set(all).size;
+  const gap=[...new Set(all)].filter(k=>!person(state.assign[k])).length;
+  $('gapBig').textContent=gap;$('gapBig').className='big'+(gap?'':' ok');
+  $('gapText').textContent=gap===1?'Tag ohne Betreuung':'Tage ohne Betreuung';
+  const pc=total?Math.round((total-gap)/total*100):0;
+  $('covBar').style.width=pc+'%';
+  $('covText').textContent=`${total-gap} von ${total} Ferientagen (Mo–Fr) abgedeckt, das sind ${pc} %.`;
+  const u=used();
+  $('budgets').innerHTML=state.people.map(p=>{
+    if(p.kind==='parent'){const over=u[p.id]>p.budget;const w=Math.min(100,p.budget?u[p.id]/p.budget*100:0);
+      return `<div class="row"><span>${esc(p.name)}</span><span class="${over?'warn':''}">${u[p.id]} / ${p.budget} Tage</span></div><div class="bar"><span style="width:${w}%;background:${over?'var(--gap)':esc(p.color)}"></span></div>${over?`<p class="warn" style="margin:-6px 0 10px;font-size:14px;font-weight:800">${u[p.id]-p.budget} Tage zu viel geplant</p>`:''}`}
+    return `<div class="row" style="margin-bottom:8px"><span><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${esc(p.color)};margin-right:6px"></i>${esc(p.name)}</span><span>${u[p.id]} Tage</span></div>`}).join('');
+}
+
+function renderSetup(){
+  $('plist').innerHTML=[...state.periods].sort((a,b)=>a.start.localeCompare(b.start)).map(p=>`<li><span>${esc(p.name)} <span class="note">${short(p.start)} – ${short(p.end)}</span></span><button class="x" type="button" data-delp="${esc(p.id)}" aria-label="${esc(p.name)} löschen">✕</button></li>`).join('');
+  $('mlist').innerHTML=state.people.map(p=>`<li><span><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${esc(p.color)};margin-right:6px"></i>${esc(p.name)} <span class="note">${p.kind==='parent'?p.budget+' Ferientage':p.kind==='family'?'zählt bei beiden Eltern':'ohne Ferienkonto'}</span></span><button class="x" type="button" data-delm="${esc(p.id)}" aria-label="${esc(p.name)} entfernen">✕</button></li>`).join('');
+}
+
+function render(){$('start').hidden=state.periods.length>0;$('sampleNote').hidden=!state.sample;renderBrush();renderPeriods();renderStats();renderSetup();save()}
+function snap(){undo.push(JSON.stringify(state.assign));if(undo.length>50)undo.shift()}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-brush]');if(b){state.brush=b.dataset.brush;renderBrush();save();return}
+  const d=e.target.closest('[data-day]');
+  if(d){snap();const k=d.dataset.day;if(state.brush==='none'||state.assign[k]===state.brush)delete state.assign[k];else state.assign[k]=state.brush;render();return}
+  const w=e.target.closest('[data-week]');
+  if(w){snap();const[pid,mon]=w.dataset.week.split('|');const p=state.periods.find(x=>x.id===pid);const wk=weeks(p).find(x=>x.mon===mon);
+    wk.list.forEach(k=>{if(state.brush==='none')delete state.assign[k];else state.assign[k]=state.brush});render();return}
+  const dp=e.target.closest('[data-delp]');if(dp){state.periods=state.periods.filter(p=>p.id!==dp.dataset.delp);render();return}
+  const dm=e.target.closest('[data-delm]');if(dm){const id=dm.dataset.delm;snap();state.people=state.people.filter(p=>p.id!==id);
+    for(const k in state.assign)if(state.assign[k]===id)delete state.assign[k];if(state.brush===id)state.brush=state.people[0]?.id||'none';render()}
+});
+
+$('undo').onclick=()=>{const v=undo.pop();if(v){state.assign=JSON.parse(v);render()}};
+$('clearAll').onclick=()=>{snap();state.assign={};render()};
+$('resetSample').onclick=()=>{state=sample();undo=[];render()};
+$('mkind').onchange=()=>{$('mbudget').disabled=$('mkind').value!=='parent'};
+$('mbudget').disabled=true;
+
+$('pform').onsubmit=e=>{e.preventDefault();if(state.sample){state=empty();undo=[]}const s=$('pstart').value,t=$('pend').value;
+  if(!s||!t||t<s){$('pend').setCustomValidity('Der letzte Tag muss nach dem ersten liegen.');$('pend').reportValidity();return}
+  $('pend').setCustomValidity('');
+  state.periods.push({id:'f'+Date.now(),name:$('pname').value.trim()||'Ferien',start:s,end:t});e.target.reset();render()};
+$('pend').oninput=()=>$('pend').setCustomValidity('');
+
+$('mform').onsubmit=e=>{e.preventDefault();const kind=$('mkind').value;
+  const id='p'+Date.now();const color=palette[state.people.length%palette.length];
+  state.people.push({id,name:$('mname').value.trim()||'Person',color,kind,budget:kind==='parent'?Math.max(0,+$('mbudget').value||0):null});
+  state.brush=id;e.target.reset();$('mbudget').disabled=true;render()};
+
+function summary(){
+  const lines=['Ferienbetreuung (erstellt mit Lückenlos)',''];
+  for(const p of [...state.periods].sort((a,b)=>a.start.localeCompare(b.start))){
+    lines.push(`${p.name} (${short(p.start)}–${short(p.end)})`);
+    let run=null;const flush=()=>{if(run)lines.push(`  ${short(run.a)}${run.a!==run.b?'–'+short(run.b):''}: ${run.who}`);run=null};
+    for(const k of days(p)){const who=person(state.assign[k])?.name||'OFFEN';
+      if(run&&run.who===who)run.b=k;else{flush();run={a:k,b:k,who}}}
+    flush();lines.push('');
+  }
+  return lines.join('\n');
+}
+async function copyText(t,box,msg,ok){
+  try{await Promise.race([navigator.clipboard.writeText(t),new Promise((_,no)=>setTimeout(no,1500))]);$(msg).textContent=ok;$(box).hidden=true}
+  catch(err){$(box).hidden=false;$(box).value=t;$(box).select();$(msg).textContent='Markiere den Text und kopiere ihn von Hand.'}}
+$('copy').onclick=()=>copyText(summary(),'copyBox','copyMsg','Kopiert. Du kannst die Übersicht jetzt einfügen.');
+
+$('goSetup').onclick=()=>{$('setup').open=true;$('pname').focus()};
+$('showSample').onclick=()=>{state=sample();undo=[];render()};
+$('emptyStart').onclick=()=>{snap();state=empty();render()};
+$('backup').onclick=()=>copyText(JSON.stringify({lueckenlos:1,state}),'backupBox','backupMsg','Sicherungscode kopiert.');
+$('restore').onclick=()=>{const b=$('backupBox');
+  if(b.hidden||!b.value.trim()){b.hidden=false;b.value='';b.focus();$('backupMsg').textContent='Füge den Sicherungscode ein und tippe nochmals auf «Sicherungscode laden».';return}
+  try{const v=JSON.parse(b.value);const st=v.state||v;if(!Array.isArray(st.people)||!Array.isArray(st.periods)||typeof st.assign!=='object')throw 0;
+    snap();state=st;state.sample=false;b.hidden=true;b.value='';$('backupMsg').textContent='Plan geladen.';render()}
+  catch(err){$('backupMsg').textContent='Dieser Code ist ungültig.'}};
+
+function start(d){
+  state=(d&&d.state)||load()||empty();
+  window.claude?.hot?.snapshot?.(()=>({state}));
+  render();
+}
+const h=window.claude?.hot;
+if(h?.ready)h.ready(start);else start(h?.data??{});
+}
+</script>
+</body>
+</html>
