@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lückenlos Ferienplaner</title>
-<meta name="claude:search" content="Gratis Web-App mit Landingpage für Eltern in der Schweiz: Schulferien eintragen, jedem Ferientag eine Betreuungsperson zuweisen und offene Betreuungslücken sofort sehen. Sonniger Ferienkalender mit farbigen Tagen, Ferientage-Konto pro Elternteil. Familienkalender, Ferienbetreuungsplaner, Betreuungsplan.">
+<meta name="claude:search" content="Gratis Web-App mit Landingpage für Eltern in der Schweiz: In drei Schritten: Schulferien der Kinder eintragen, freie Tage der Eltern und Betreuung eintragen, offene Betreuungslücken sofort sehen. Sonniger Ferienkalender mit farbigen Tagen. Familienkalender, Ferienbetreuungsplaner, Betreuungsplan.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
@@ -106,97 +106,95 @@ nav .links{display:flex;gap:18px}
 </section>
 
 <style>
-#planer .wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
-@media(max-width:900px){#planer .wrap{grid-template-columns:1fr}}
-.tools{position:sticky;top:60px;z-index:3;background:var(--bg);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.chip{flex:none}
-@media(max-width:600px){.tools{flex-wrap:nowrap;overflow-x:auto}}
-.chip{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;display:inline-flex;align-items:center;gap:8px}
-.chip i{width:16px;height:16px;border-radius:50%;display:inline-block}
-.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
-.period{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin-top:16px}
+#planer .wrap{max-width:860px}
+.stepnav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 14px}
+.stepnav button{min-height:48px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;display:inline-flex;align-items:center;gap:10px;cursor:pointer}
+.stepnav button b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sun);color:#0e2a33;font-size:15px}
+.stepnav button[aria-current=step]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.panel h3{font-size:24px;margin:0 0 .3em}
+.panel[hidden]{display:none}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px}
+.form input,.form select{min-height:48px;font-size:16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font-family:inherit}
+.lab{display:block;font-size:14px;font-weight:800;color:var(--soft);margin-bottom:4px}
+.list{list-style:none;padding:0;margin:12px 0 0}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+.x{min-width:44px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:900;cursor:pointer}
+.nextrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.sampleban{background:var(--sun);color:#0e2a33;border-radius:16px;padding:12px 16px;margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;font-weight:700}
+.sampleban[hidden]{display:none}
+.big{font-size:56px;font-weight:900;line-height:1;color:var(--gap)}
+.big.ok{color:#14a39a}
+.period{background:var(--bg);border:2px solid var(--line);border-radius:20px;padding:16px;margin-top:16px}
 .period header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
-.period h3{font-size:22px;margin:0}
+.period h4{font-size:20px;margin:0;font-weight:900}
 .tag{font-size:14px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--gap);color:#fff}
 .tag.ok{background:#14a39a}
-.wk{display:grid;grid-template-columns:72px repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.wk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
 .wk.head span{font-size:13px;color:var(--soft);text-align:center;font-weight:700}
-.fill{min-height:48px;border-radius:12px;border:2px dashed var(--line);background:transparent;color:var(--ink);font-size:13px;font-weight:800;line-height:1.15;padding:2px}
 .day{min-height:48px;border-radius:12px;border:2px solid transparent;font-weight:800;line-height:1.1;padding:2px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.day small{font-size:13px;font-weight:700;opacity:.95;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.day small{font-size:12px;font-weight:700;opacity:.95;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .day.gap{color:var(--gap);border-color:var(--gap);background:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--gap) 18%,transparent) 6px 10px)}
 .day.out{visibility:hidden}
-aside .box{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px}
-.big{font-size:52px;font-weight:900;line-height:1;color:var(--gap)}
-.big.ok{color:#14a39a}
-.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 12px}
-.bar span{display:block;height:100%}
-.row{display:flex;justify-content:space-between;gap:8px;font-weight:700}
-.warn{color:var(--gap)}
-details{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 18px;margin-top:16px}
-summary{font-weight:900;cursor:pointer;min-height:32px}
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
-.form input,.form select{min-height:44px;font-size:16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
-.list{list-style:none;padding:0;margin:10px 0 0}
-.list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
-.x{min-width:44px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:900}
-textarea{width:100%;min-height:160px;font:14px/1.4 ui-monospace,monospace;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+.opens{margin:10px 0 0;font-weight:800;color:var(--gap)}
 </style>
 <section id="planer" class="band">
   <div class="wrap">
-    <div>
-      <h2>Euer Ferienjahr</h2>
-      <p style="margin:0">Wähle unten eine Person und tippe auf die Tage, die sie übernimmt. Ein Tipp auf «Woche» füllt die ganze Woche.</p>
-      <p class="note" style="margin:.3em 0 0">Keine Anmeldung nötig: Dein Plan bleibt auf diesem Gerät gespeichert. <span id="sampleNote">Du siehst gerade Beispieldaten für ein fiktives Schuljahr 2027.</span></p>
-      <div class="tools" id="brush" role="toolbar" aria-label="Betreuungsperson wählen"></div>
-      <div id="start" class="period" hidden><h3>Los geht's</h3><p style="margin:.4em 0 1em">Trag zuerst die Ferien eurer Schule ein. Die Daten findest du im Ferienplan deiner Gemeinde oder Schule.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="goSetup">Ferien eintragen</button><button class="btn ghost" type="button" id="showSample">Beispiel ansehen</button></div></div>
-      <div id="periods"></div>
-      <details id="setup">
-        <summary>Ferien und Personen anpassen</summary>
-        <h3 style="font-size:18px;margin-top:14px">Ferienzeiten</h3>
-        <ul class="list" id="plist"></ul>
-        <form class="form" id="pform">
-          <input id="pname" placeholder="z. B. Herbstferien" aria-label="Name der Ferien" required>
-          <input id="pstart" type="date" aria-label="Erster Ferientag" required>
-          <input id="pend" type="date" aria-label="Letzter Ferientag" required>
-          <button class="btn" type="submit">Ferien hinzufügen</button>
-        </form>
-        <h3 style="font-size:18px;margin-top:18px">Personen und Angebote</h3>
-        <ul class="list" id="mlist"></ul>
-        <form class="form" id="mform">
-          <input id="mname" placeholder="z. B. Gotti" aria-label="Name" required>
-          <select id="mkind" aria-label="Art">
-            <option value="other">Betreuung (ohne Ferienkonto)</option>
-            <option value="parent">Elternteil (mit Ferienkonto)</option>
-          </select>
-          <input id="mbudget" type="number" min="0" max="60" value="20" aria-label="Ferientage pro Jahr">
-          <button class="btn" type="submit">Person hinzufügen</button>
-        </form>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
-          <button class="btn ghost" type="button" id="clearAll">Alle Zuteilungen löschen</button>
-          <button class="btn ghost" type="button" id="resetSample">Beispiel laden</button>
-          <button class="btn ghost" type="button" id="emptyStart">Leer neu beginnen</button>
-        </div>
-      </details>
+    <h2>Euer Ferienjahr</h2>
+    <p style="margin:0">Trag die Ferien der Kinder ein, dann eure freien Tage. Du siehst sofort, wo noch niemand Zeit hat.</p>
+    <p class="note" style="margin:.3em 0 0">Keine Anmeldung nötig: Dein Plan bleibt auf diesem Gerät gespeichert.</p>
+    <div class="sampleban" id="sampleBan" hidden><span>Du siehst ein Beispiel (fiktives Schuljahr 2027).</span><button class="btn ghost" type="button" id="emptyStart" style="min-height:40px">Mit eigenen Daten beginnen</button></div>
+
+    <div class="stepnav" role="group" aria-label="Schritte">
+      <button type="button" data-step="1"><b>1</b>Ferien der Kinder</button>
+      <button type="button" data-step="2"><b>2</b>Eure freien Tage</button>
+      <button type="button" data-step="3"><b>3</b>Ergebnis</button>
     </div>
-    <aside>
-      <div class="box">
-        <div class="big" id="gapBig">–</div>
-        <div style="font-weight:800" id="gapText">Tage ohne Betreuung</div>
-        <div class="bar" style="height:16px;margin-top:12px"><span id="covBar" style="background:#14a39a;width:0"></span></div>
-        <div class="note" id="covText"></div>
+
+    <div class="panel" id="s1">
+      <h3>1. Ferien der Kinder</h3>
+      <p style="margin:0">Schulferien, Brückentage und Weiterbildungstage. Die Daten findest du im Ferienplan deiner Schule oder Gemeinde.</p>
+      <ul class="list" id="plist"></ul>
+      <form class="form" id="pform">
+        <div><label class="lab" for="pname">Name</label><input id="pname" placeholder="z. B. Herbstferien" required style="width:100%"></div>
+        <div><label class="lab" for="pstart">Erster Tag</label><input id="pstart" type="date" required style="width:100%"></div>
+        <div><label class="lab" for="pend">Letzter Tag</label><input id="pend" type="date" required style="width:100%"></div>
+        <div style="align-self:end"><button class="btn" type="submit" style="width:100%">Hinzufügen</button></div>
+      </form>
+      <div class="nextrow"><button class="btn" type="button" data-step="2">Weiter: Eure freien Tage</button><button class="btn ghost" type="button" id="showSample">Beispiel ansehen</button></div>
+    </div>
+
+    <div class="panel" id="s2" hidden>
+      <h3>2. Eure freien Tage</h3>
+      <p style="margin:0">Wann habt ihr frei? Trag die Ferien jedes Elternteils ein, dazu Grosseltern, Ferienhort oder Lager, falls sie einspringen.</p>
+      <h4 style="margin:18px 0 6px;font-size:17px">Wer ist dabei?</h4>
+      <div class="form">
+        <div><label class="lab" for="n1">Elternteil 1</label><input id="n1" maxlength="20" style="width:100%"></div>
+        <div><label class="lab" for="n2">Elternteil 2</label><input id="n2" maxlength="20" style="width:100%"></div>
       </div>
-      <div class="box">
-        <h3 style="font-size:20px">Ferientage-Konto</h3>
-        <div id="budgets"></div>
-        <p class="note" style="margin:0">Familienferien zählen bei beiden Eltern.</p>
-      </div>
-      <div class="box">
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn ghost" type="button" id="undo">Rückgängig</button>
-        </div>
-      </div>
-    </aside>
+      <ul class="list" id="mlist"></ul>
+      <form class="form" id="mform">
+        <div><label class="lab" for="mname">Weitere Betreuung</label><input id="mname" placeholder="z. B. Grosseltern" required maxlength="20" style="width:100%"></div>
+        <div style="align-self:end"><button class="btn ghost" type="submit" style="width:100%">Hinzufügen</button></div>
+      </form>
+      <h4 style="margin:22px 0 6px;font-size:17px">Freie Tage eintragen</h4>
+      <form class="form" id="oform">
+        <div><label class="lab" for="owho">Wer</label><select id="owho" style="width:100%"></select></div>
+        <div><label class="lab" for="ofill">Ferien übernehmen</label><select id="ofill" style="width:100%"></select></div>
+        <div><label class="lab" for="ostart">Von</label><input id="ostart" type="date" required style="width:100%"></div>
+        <div><label class="lab" for="oend">Bis</label><input id="oend" type="date" required style="width:100%"></div>
+        <div style="align-self:end"><button class="btn" type="submit" style="width:100%">Hinzufügen</button></div>
+      </form>
+      <ul class="list" id="olist"></ul>
+      <div class="nextrow"><button class="btn ghost" type="button" data-step="1">Zurück</button><button class="btn" type="button" data-step="3">Weiter: Ergebnis</button></div>
+    </div>
+
+    <div class="panel" id="s3" hidden>
+      <h3>3. Ergebnis</h3>
+      <div id="result"></div>
+      <div class="nextrow"><button class="btn ghost" type="button" data-step="2">Freie Tage ändern</button></div>
+    </div>
   </div>
 </section>
 
@@ -211,9 +209,9 @@ textarea{width:100%;min-height:160px;font:14px/1.4 ui-monospace,monospace;border
   <div class="wrap">
     <h2>In zehn Minuten zum Ferienplan</h2>
     <div class="steps">
-      <div><b>Ferien eintragen</b>Schulferien, Brückentage und Weiterbildungstage der Schule. Du trägst sie selbst ein, am besten vom Ferienplan deiner Gemeinde.</div>
-      <div><b>Betreuung verteilen</b>Eltern, Grosseltern, Ferienhort, Lager oder Familienferien. Das Ferienkonto zeigt, wer noch wie viele Tage hat.</div>
-      <div><b>Lücken schliessen</b>Rote Tage sind offen. Früh sichtbar heisst: Lager rechtzeitig buchen, Ferien beim Arbeitgeber früh eingeben.</div>
+      <div><b>1. Ferien der Kinder</b>Schulferien, Brückentage und Weiterbildungstage der Schule. Du trägst sie selbst ein, am besten vom Ferienplan deiner Gemeinde.</div>
+      <div><b>2. Eure freien Tage</b>Wann hat Mama frei, wann Papa? Dazu Grosseltern, Ferienhort oder Lager, falls sie einspringen.</div>
+      <div><b>3. Lücken sehen</b>Rote Tage sind offen. Früh sichtbar heisst: Lager rechtzeitig buchen, Ferien beim Arbeitgeber früh eingeben.</div>
     </div>
   </div>
 </section>
@@ -230,140 +228,153 @@ const pad=n=>String(n).padStart(2,'0');
 const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const short=s=>{const d=parse(s);return `${d.getDate()}.${d.getMonth()+1}.`};
+const range=(a,b)=>a===b?short(a):`${short(a)}–${short(b)}`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const palette=['#ff8a3d','#2f7dd1','#8b5cf6','#14a39a','#f2b705','#d9467a','#5a7d1a','#7a5230'];
 const WD=['Mo','Di','Mi','Do','Fr'];
 
-function days(p){
-  const out=[];const e=parse(p.end);
-  for(let d=parse(p.start);d<=e;d.setDate(d.getDate()+1)){const w=d.getDay();if(w>0&&w<6)out.push(key(d))}
-  return out;
-}
+const nextWd=k=>{const d=parse(k);do{d.setDate(d.getDate()+1)}while(d.getDay()%6===0);return key(d)};
+function wdays(s,e){const out=[];const end=parse(e);for(let d=parse(s);d<=end;d.setDate(d.getDate()+1)){const w=d.getDay();if(w>0&&w<6)out.push(key(d))}return out}
+const days=p=>wdays(p.start,p.end);
 function weeks(p){
   const map=new Map();
   for(const k of days(p)){const d=parse(k);const m=new Date(d);m.setDate(d.getDate()-(d.getDay()+6)%7);const mk=key(m);if(!map.has(mk))map.set(mk,[]);map.get(mk).push(k)}
   return [...map].map(([mon,list])=>({mon,list}));
 }
+function groups(list){const out=[];for(const k of list){const l=out[out.length-1];if(l&&nextWd(l[l.length-1])===k)l.push(k);else out.push([k])}return out}
 
 function empty(){return {people:[
-    {id:'p1',name:'Elternteil 1',color:'#ff8a3d',kind:'parent',budget:25},
-    {id:'p2',name:'Elternteil 2',color:'#2f7dd1',kind:'parent',budget:25},
-    {id:'p5',name:'Familienferien',color:'#f2b705',kind:'family',budget:null},
-    {id:'p3',name:'Grosseltern',color:'#8b5cf6',kind:'other',budget:null}],periods:[],assign:{},brush:'p1',sample:false}}
+  {id:'p1',name:'Elternteil 1',color:'#ff8a3d',kind:'parent'},
+  {id:'p2',name:'Elternteil 2',color:'#2f7dd1',kind:'parent'}],periods:[],off:[],sample:false}}
 function sample(){
-  const s={people:[
-    {id:'p1',name:'Mama',color:'#ff8a3d',kind:'parent',budget:25},
-    {id:'p2',name:'Papa',color:'#2f7dd1',kind:'parent',budget:25},
-    {id:'p5',name:'Familienferien',color:'#f2b705',kind:'family',budget:null},
-    {id:'p3',name:'Grosseltern',color:'#8b5cf6',kind:'other',budget:null},
-    {id:'p4',name:'Ferienhort',color:'#14a39a',kind:'other',budget:null}],
+  let n=0;const o=(who,start,end)=>(Array.isArray(who)?who:[who]).map(w=>({id:'o'+(n++),who:w,start,end}));
+  return {people:[
+    {id:'p1',name:'Mama',color:'#ff8a3d',kind:'parent'},
+    {id:'p2',name:'Papa',color:'#2f7dd1',kind:'parent'},
+    {id:'p3',name:'Grosseltern',color:'#8b5cf6',kind:'other'},
+    {id:'p4',name:'Ferienhort',color:'#14a39a',kind:'other'}],
   periods:[
     {id:'f1',name:'Sportferien',start:'2027-02-08',end:'2027-02-19'},
     {id:'f2',name:'Frühlingsferien',start:'2027-04-19',end:'2027-04-30'},
     {id:'f3',name:'Sommerferien',start:'2027-07-12',end:'2027-08-13'},
     {id:'f4',name:'Herbstferien',start:'2027-10-04',end:'2027-10-15'},
     {id:'f5',name:'Weihnachtsferien',start:'2027-12-20',end:'2027-12-31'}],
-  assign:{},brush:'p1',sample:true};
-  const plan={f1:[['p2'],['p3',3]],f2:[['p1'],['p4']],f3:[['p4'],['p5'],['p5'],['p2'],[null]],f4:[['p3'],['p1']],f5:[['p3',3],['p5']]};
-  for(const p of s.periods){weeks(p).forEach((w,i)=>{const r=plan[p.id][i];if(!r||!r[0])return;w.list.slice(0,r[1]??5).forEach(k=>s.assign[k]=r[0])})}
-  return s;
+  off:[...o('p2','2027-02-08','2027-02-12'),...o('p3','2027-02-15','2027-02-17'),
+    ...o('p1','2027-04-19','2027-04-23'),...o('p4','2027-04-26','2027-04-30'),
+    ...o('p4','2027-07-12','2027-07-16'),...o(['p1','p2'],'2027-07-19','2027-07-30'),...o('p2','2027-08-02','2027-08-06'),
+    ...o('p3','2027-10-04','2027-10-08'),...o('p1','2027-10-11','2027-10-15'),
+    ...o('p3','2027-12-20','2027-12-22'),...o(['p1','p2'],'2027-12-27','2027-12-31')],
+  sample:true};
 }
 
-let state,undo=[];
+let state,step=1;
 function save(){try{localStorage.setItem(K,JSON.stringify(state))}catch(e){}}
-function load(){try{const v=JSON.parse(localStorage.getItem(K));return v&&v.people&&v.periods?v:null}catch(e){return null}}
+function load(){
+  try{
+    const v=JSON.parse(localStorage.getItem(K));
+    if(!v||!Array.isArray(v.people)||!Array.isArray(v.periods))return null;
+    if(!Array.isArray(v.off)){
+      /* ältere Pläne: Tag-für-Tag-Zuteilung in freie Zeiträume umwandeln */
+      v.off=[];const by={};
+      Object.keys(v.assign||{}).sort().forEach(k=>{(by[v.assign[k]]=by[v.assign[k]]||[]).push(k)});
+      const parents=v.people.filter(p=>p.kind==='parent').map(p=>p.id);
+      for(const id in by){const p=v.people.find(x=>x.id===id);if(!p)continue;
+        const who=p.kind==='family'?parents:[id];
+        for(const g of groups(by[id]))for(const w of who)v.off.push({id:'o'+v.off.length,who:w,start:g[0],end:g[g.length-1]})}
+      v.people=v.people.filter(p=>p.kind!=='family');
+    }
+    delete v.assign;delete v.brush;
+    return v;
+  }catch(e){return null}
+}
 const person=id=>state.people.find(p=>p.id===id);
+const parents=()=>state.people.filter(p=>p.kind==='parent');
+const sorted=()=>[...state.periods].sort((a,b)=>a.start.localeCompare(b.start));
+function covers(k){const ids=[...new Set(state.off.filter(o=>o.start<=k&&k<=o.end).map(o=>o.who))];return ids.map(person).filter(Boolean)}
 
-function used(){
-  const u={};state.people.forEach(p=>u[p.id]=0);
-  const inP=new Set(state.periods.flatMap(days));
-  for(const[k,id]of Object.entries(state.assign)){if(!inP.has(k)||!person(id))continue;const p=person(id);
-    if(p.kind==='family')state.people.filter(x=>x.kind==='parent').forEach(x=>u[x.id]++);
-    else u[id]++;
-    if(p.kind==='family')u[id]++}
-  return u;
+function renderSteps(){
+  [1,2,3].forEach(i=>{$('s'+i).hidden=step!==i});
+  document.querySelectorAll('.stepnav button').forEach(b=>{if(+b.dataset.step===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
 }
-
-function renderBrush(){
-  $('brush').innerHTML=state.people.map(p=>`<button class="chip" type="button" data-brush="${esc(p.id)}" aria-pressed="${state.brush===p.id}"><i style="background:${esc(p.color)}"></i>${esc(p.name)}</button>`).join('')+
-  `<button class="chip" type="button" data-brush="none" aria-pressed="${state.brush==='none'}"><i style="border:2px dashed var(--gap)"></i>Leeren</button>`;
+function renderPeriodList(){
+  $('plist').innerHTML=sorted().map(p=>`<li><span>${esc(p.name)} <span class="note">${short(p.start)} – ${short(p.end)}</span></span><button class="x" type="button" data-delp="${esc(p.id)}" aria-label="${esc(p.name)} löschen">✕</button></li>`).join('');
 }
-
-function renderPeriods(){
-  const sorted=[...state.periods].sort((a,b)=>a.start.localeCompare(b.start));
-  $('periods').innerHTML=sorted.map(p=>{
-    const ds=days(p);const g=ds.filter(k=>!person(state.assign[k])).length;
+function renderPeople(){
+  const [a,b]=parents();
+  if(a&&document.activeElement!==$('n1'))$('n1').value=a.name;
+  if(b&&document.activeElement!==$('n2'))$('n2').value=b.name;
+  $('mlist').innerHTML=state.people.filter(p=>p.kind==='other').map(p=>`<li><span><i class="dot" style="background:${esc(p.color)}"></i>${esc(p.name)}</span><button class="x" type="button" data-delm="${esc(p.id)}" aria-label="${esc(p.name)} entfernen">✕</button></li>`).join('');
+  const sel=$('owho').value;
+  $('owho').innerHTML=state.people.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')+(parents().length>1?'<option value="both">Beide Eltern zusammen</option>':'');
+  if(sel&&[...$('owho').options].some(o=>o.value===sel))$('owho').value=sel;
+  const f=$('ofill').value;
+  $('ofill').innerHTML='<option value="">Eigene Daten</option>'+sorted().map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  if(f&&[...$('ofill').options].some(o=>o.value===f))$('ofill').value=f;
+}
+function renderOffList(){
+  const items=[...state.off].sort((x,y)=>x.start.localeCompare(y.start));
+  $('olist').innerHTML=items.length?items.map(o=>{const p=person(o.who);if(!p)return'';
+    return `<li><span><i class="dot" style="background:${esc(p.color)}"></i>${esc(p.name)} <span class="note">${range(o.start,o.end)}</span></span><button class="x" type="button" data-delo="${esc(o.id)}" aria-label="Eintrag löschen">✕</button></li>`}).join('')
+    :'<li class="note">Noch nichts eingetragen.</li>';
+}
+function renderResult(){
+  const ps=sorted();
+  if(!ps.length){$('result').innerHTML='<p style="margin:0">Trag zuerst die Ferien der Kinder ein (Schritt 1). Dann siehst du hier, wo noch jemand fehlt.</p>';return}
+  const all=[...new Set(ps.flatMap(days))];
+  const gaps=all.filter(k=>!covers(k).length).length;
+  const per=state.people.map(p=>({p,n:all.filter(k=>covers(k).some(x=>x.id===p.id)).length})).filter(x=>x.n>0);
+  let h=`<div class="big ${gaps?'':'ok'}">${gaps||'✓'}</div><div style="font-weight:800;font-size:20px">${gaps?(gaps===1?'Ferientag ohne Betreuung':'Ferientage ohne Betreuung'):'Lückenlos: jeder Ferientag ist abgedeckt'}</div>
+    <p class="note" style="margin:.4em 0 0">${all.length-gaps} von ${all.length} Ferientagen (Mo–Fr) sind abgedeckt.${per.length?' Abgedeckt durch: '+per.map(x=>`${esc(x.p.name)}: ${x.n} ${x.n===1?'Tag':'Tage'}`).join(', ')+'.':''}</p>`;
+  h+=ps.map(p=>{
+    const ds=days(p);const gl=ds.filter(k=>!covers(k).length);
     const rows=weeks(p).map(w=>{
       const m=parse(w.mon);
       const cells=[0,1,2,3,4].map(i=>{const d=new Date(m);d.setDate(m.getDate()+i);const k=key(d);
         if(!w.list.includes(k))return `<span class="day out"></span>`;
-        const who=person(state.assign[k]);
-        return who?`<button type="button" class="day" data-day="${k}" style="background:${esc(who.color)}" aria-label="${WD[i]} ${d.getDate()}.${d.getMonth()+1}.: ${esc(who.name)}">${d.getDate()}.<small>${esc(who.name)}</small></button>`
-                  :`<button type="button" class="day gap" data-day="${k}" aria-label="${WD[i]} ${d.getDate()}.${d.getMonth()+1}.: Lücke">${d.getDate()}.<small>offen</small></button>`}).join('');
-      return `<div class="wk"><button type="button" class="fill" data-week="${esc(p.id)}|${w.mon}">Woche<br>ab ${short(w.mon)}</button>${cells}</div>`}).join('');
-    return `<article class="period"><header><h3>${esc(p.name)}</h3><span class="note">${short(p.start)} – ${short(p.end)} · ${ds.length} Tage</span><span class="tag ${g?'':'ok'}">${g?g+' Tage offen':'lückenlos'}</span></header>
-      <div class="wk head"><span></span>${WD.map(x=>`<span>${x}</span>`).join('')}</div>${rows}</article>`}).join('');
+        const cv=covers(k);const lbl=`${WD[i]} ${d.getDate()}.${d.getMonth()+1}.`;
+        return cv.length?`<div class="day" style="background:${esc(cv[0].color)}" role="img" aria-label="${lbl}: ${esc(cv.map(x=>x.name).join(' und '))}">${d.getDate()}.<small>${esc(cv.map(x=>x.name).join(' + '))}</small></div>`
+                       :`<div class="day gap" role="img" aria-label="${lbl}: offen">${d.getDate()}.<small>offen</small></div>`}).join('');
+      return `<div class="wk">${cells}</div>`}).join('');
+    const open=groups(gl).map(g=>range(g[0],g[g.length-1])).join(', ');
+    return `<article class="period"><header><h4>${esc(p.name)}</h4><span class="note">${short(p.start)} – ${short(p.end)} · ${ds.length} Tage</span><span class="tag ${gl.length?'':'ok'}">${gl.length?gl.length+(gl.length===1?' Tag offen':' Tage offen'):'lückenlos'}</span></header>
+      ${gl.length?`<p class="opens">Offen: ${esc(open)}</p>`:''}
+      <div class="wk head">${WD.map(x=>`<span>${x}</span>`).join('')}</div>${rows}</article>`}).join('');
+  $('result').innerHTML=h;
 }
-
-function renderStats(){
-  const all=state.periods.flatMap(days);const total=new Set(all).size;
-  const gap=[...new Set(all)].filter(k=>!person(state.assign[k])).length;
-  $('gapBig').textContent=gap;$('gapBig').className='big'+(gap?'':' ok');
-  $('gapText').textContent=gap===1?'Tag ohne Betreuung':'Tage ohne Betreuung';
-  const pc=total?Math.round((total-gap)/total*100):0;
-  $('covBar').style.width=pc+'%';
-  $('covText').textContent=`${total-gap} von ${total} Ferientagen (Mo–Fr) abgedeckt, das sind ${pc} %.`;
-  const u=used();
-  $('budgets').innerHTML=state.people.map(p=>{
-    if(p.kind==='parent'){const over=u[p.id]>p.budget;const w=Math.min(100,p.budget?u[p.id]/p.budget*100:0);
-      return `<div class="row"><span>${esc(p.name)}</span><span class="${over?'warn':''}">${u[p.id]} / ${p.budget} Tage</span></div><div class="bar"><span style="width:${w}%;background:${over?'var(--gap)':esc(p.color)}"></span></div>${over?`<p class="warn" style="margin:-6px 0 10px;font-size:14px;font-weight:800">${u[p.id]-p.budget} Tage zu viel geplant</p>`:''}`}
-    return `<div class="row" style="margin-bottom:8px"><span><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${esc(p.color)};margin-right:6px"></i>${esc(p.name)}</span><span>${u[p.id]} Tage</span></div>`}).join('');
-}
-
-function renderSetup(){
-  $('plist').innerHTML=[...state.periods].sort((a,b)=>a.start.localeCompare(b.start)).map(p=>`<li><span>${esc(p.name)} <span class="note">${short(p.start)} – ${short(p.end)}</span></span><button class="x" type="button" data-delp="${esc(p.id)}" aria-label="${esc(p.name)} löschen">✕</button></li>`).join('');
-  $('mlist').innerHTML=state.people.map(p=>`<li><span><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${esc(p.color)};margin-right:6px"></i>${esc(p.name)} <span class="note">${p.kind==='parent'?p.budget+' Ferientage':p.kind==='family'?'zählt bei beiden Eltern':'ohne Ferienkonto'}</span></span><button class="x" type="button" data-delm="${esc(p.id)}" aria-label="${esc(p.name)} entfernen">✕</button></li>`).join('');
-}
-
-function render(){$('start').hidden=state.periods.length>0;$('sampleNote').hidden=!state.sample;renderBrush();renderPeriods();renderStats();renderSetup();save()}
-function snap(){undo.push(JSON.stringify(state.assign));if(undo.length>50)undo.shift()}
+function render(){$('sampleBan').hidden=!state.sample;renderSteps();renderPeriodList();renderPeople();renderOffList();renderResult();save()}
 
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-brush]');if(b){state.brush=b.dataset.brush;renderBrush();save();return}
-  const d=e.target.closest('[data-day]');
-  if(d){snap();const k=d.dataset.day;if(state.brush==='none'||state.assign[k]===state.brush)delete state.assign[k];else state.assign[k]=state.brush;render();return}
-  const w=e.target.closest('[data-week]');
-  if(w){snap();const[pid,mon]=w.dataset.week.split('|');const p=state.periods.find(x=>x.id===pid);const wk=weeks(p).find(x=>x.mon===mon);
-    wk.list.forEach(k=>{if(state.brush==='none')delete state.assign[k];else state.assign[k]=state.brush});render();return}
+  const s=e.target.closest('[data-step]');if(s){step=+s.dataset.step;render();$('planer').scrollIntoView({block:'start'});return}
   const dp=e.target.closest('[data-delp]');if(dp){state.periods=state.periods.filter(p=>p.id!==dp.dataset.delp);render();return}
-  const dm=e.target.closest('[data-delm]');if(dm){const id=dm.dataset.delm;snap();state.people=state.people.filter(p=>p.id!==id);
-    for(const k in state.assign)if(state.assign[k]===id)delete state.assign[k];if(state.brush===id)state.brush=state.people[0]?.id||'none';render()}
+  const dm=e.target.closest('[data-delm]');if(dm){const id=dm.dataset.delm;state.people=state.people.filter(p=>p.id!==id);state.off=state.off.filter(o=>o.who!==id);render();return}
+  const dofs=e.target.closest('[data-delo]');if(dofs){state.off=state.off.filter(o=>o.id!==dofs.dataset.delo);render()}
 });
 
-$('undo').onclick=()=>{const v=undo.pop();if(v){state.assign=JSON.parse(v);render()}};
-$('clearAll').onclick=()=>{snap();state.assign={};render()};
-$('resetSample').onclick=()=>{state=sample();undo=[];render()};
-$('mkind').onchange=()=>{$('mbudget').disabled=$('mkind').value!=='parent'};
-$('mbudget').disabled=true;
-
-$('pform').onsubmit=e=>{e.preventDefault();if(state.sample){state=empty();undo=[]}const s=$('pstart').value,t=$('pend').value;
-  if(!s||!t||t<s){$('pend').setCustomValidity('Der letzte Tag muss nach dem ersten liegen.');$('pend').reportValidity();return}
-  $('pend').setCustomValidity('');
-  state.periods.push({id:'f'+Date.now(),name:$('pname').value.trim()||'Ferien',start:s,end:t});e.target.reset();render()};
+function dateCheck(a,b){
+  if(!a.value||!b.value||b.value<a.value){b.setCustomValidity('Der letzte Tag muss nach dem ersten liegen.');b.reportValidity();return false}
+  b.setCustomValidity('');return true}
 $('pend').oninput=()=>$('pend').setCustomValidity('');
+$('oend').oninput=()=>$('oend').setCustomValidity('');
 
-$('mform').onsubmit=e=>{e.preventDefault();const kind=$('mkind').value;
-  const id='p'+Date.now();const color=palette[state.people.length%palette.length];
-  state.people.push({id,name:$('mname').value.trim()||'Person',color,kind,budget:kind==='parent'?Math.max(0,+$('mbudget').value||0):null});
-  state.brush=id;e.target.reset();$('mbudget').disabled=true;render()};
+$('pform').onsubmit=e=>{e.preventDefault();if(!dateCheck($('pstart'),$('pend')))return;
+  state.periods.push({id:'f'+Date.now(),name:$('pname').value.trim()||'Ferien',start:$('pstart').value,end:$('pend').value});e.target.reset();render()};
+$('mform').onsubmit=e=>{e.preventDefault();
+  state.people.push({id:'p'+Date.now(),name:$('mname').value.trim()||'Betreuung',color:palette[state.people.length%palette.length],kind:'other'});e.target.reset();render()};
+$('oform').onsubmit=e=>{e.preventDefault();if(!dateCheck($('ostart'),$('oend')))return;
+  const who=$('owho').value;const ids=who==='both'?parents().map(p=>p.id):[who];
+  ids.forEach((w,i)=>state.off.push({id:'o'+Date.now()+'_'+i,who:w,start:$('ostart').value,end:$('oend').value}));
+  e.target.reset();render()};
+$('ofill').onchange=()=>{const p=state.periods.find(x=>x.id===$('ofill').value);if(p){$('ostart').value=p.start;$('oend').value=p.end}};
+$('n1').oninput=()=>{const p=parents()[0];if(p){p.name=$('n1').value.trim()||'Elternteil 1';save();renderOffList();renderResult();renderPeopleSelect()}};
+$('n2').oninput=()=>{const p=parents()[1];if(p){p.name=$('n2').value.trim()||'Elternteil 2';save();renderOffList();renderResult();renderPeopleSelect()}};
+function renderPeopleSelect(){const v=$('owho').value;$('owho').innerHTML=state.people.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')+(parents().length>1?'<option value="both">Beide Eltern zusammen</option>':'');$('owho').value=v}
 
-
-$('goSetup').onclick=()=>{$('setup').open=true;$('pname').focus()};
-$('showSample').onclick=()=>{state=sample();undo=[];render()};
-$('emptyStart').onclick=()=>{snap();state=empty();render()};
+$('showSample').onclick=()=>{state=sample();step=3;render()};
+$('emptyStart').onclick=()=>{state=empty();step=1;render()};
 
 function start(d){
   state=(d&&d.state)||load()||empty();
+  step=state.periods.length?3:1;
   window.claude?.hot?.snapshot?.(()=>({state}));
   render();
 }
