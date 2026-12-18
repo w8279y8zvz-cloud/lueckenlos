@@ -115,6 +115,27 @@ nav .links{display:flex;gap:18px}
 .panel h3{font-size:24px;margin:0 0 .3em}
 .panel[hidden]{display:none}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px}
+#pform{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:var(--bg);border:2px dashed var(--line);border-radius:16px;padding:14px;margin-top:16px}
+#pform[hidden]{display:none}
+#pform .full{grid-column:1/-1}
+.formhead,.donehead{margin:0;font-weight:900;font-size:17px}
+.formbtns{display:flex;gap:8px;flex-wrap:wrap}
+.formbtns .btn{flex:1 1 160px;min-height:48px}
+.done{margin-top:16px}
+.done[hidden],.addmore[hidden],#to2[hidden],#showSample[hidden],#pcancel[hidden]{display:none}
+.plist{margin-top:6px}
+.plist li{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px 8px 8px 12px;margin-top:8px}
+.plist .ck{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:#14a39a;color:#fff;font-weight:900;margin-right:10px}
+.plist .pn{display:flex;align-items:center;min-width:0}
+.plist .pn b{display:block;font-weight:800}
+.plist .pn .note{display:block;font-size:14px}
+.plist li.new{border-color:#14a39a;animation:flash 1.6s ease-out}
+@keyframes flash{0%{background:color-mix(in srgb,#14a39a 35%,var(--bg))}100%{background:var(--bg)}}
+.added{margin:8px 0 0;font-weight:800;color:#14a39a}
+.added:empty{display:none}
+.addmore{margin-top:12px;width:100%;min-height:48px;border-style:dashed}
+.btn.primary{background:var(--sun);color:#0e2a33;border-color:var(--sun);min-height:52px;font-size:17px}
+@media(max-width:600px){.panel{padding:16px}.nextrow .btn{width:100%}}
 .form input,.form select{min-height:48px;font-size:16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font-family:inherit}
 .lab{display:block;font-size:14px;font-weight:800;color:var(--soft);margin-bottom:4px}
 .list{list-style:none;padding:0;margin:12px 0 0}
@@ -173,15 +194,20 @@ nav .links{display:flex;gap:18px}
     <div class="panel" id="s1">
       <h3>1. Ferien und schulfreie Tage</h3>
       <p style="margin:0">Trag alle Schulferien und schulfreien Tage ein. Die Daten findest du im Ferienplan deiner Schule oder Gemeinde.</p>
-      <ul class="list" id="plist"></ul>
+      <div class="done" id="pdone" hidden>
+        <p class="donehead" id="pcount">Eingetragen</p>
+        <ul class="list plist" id="plist"></ul>
+        <p class="added" id="added" role="status" aria-live="polite"></p>
+      </div>
+      <button class="btn ghost addmore" type="button" id="addMore" hidden>+ Weitere Ferien eintragen</button>
       <form class="form" id="pform">
-        <div><label class="lab" for="pname">Name</label><input id="pname" placeholder="z. B. Herbstferien" required style="width:100%"></div>
+        <p class="formhead full" id="formHead">Neue Ferienzeit</p>
+        <div class="full"><label class="lab" for="pname">Name</label><input id="pname" placeholder="z. B. Herbstferien" required style="width:100%"></div>
         <div><label class="lab" for="pstart">Erster Tag</label><input id="pstart" type="date" required style="width:100%"></div>
         <div><label class="lab" for="pend">Letzter Tag <span style="font-weight:600">(leer bei 1 Tag)</span></label><input id="pend" type="date" style="width:100%"></div>
-        <div style="align-self:end"><button class="btn" type="submit" style="width:100%">Hinzufügen</button></div>
+        <div class="full formbtns"><button class="btn" type="submit">Hinzufügen</button><button class="btn ghost" type="button" id="pcancel" hidden>Abbrechen</button></div>
       </form>
-      <p class="note" id="needP" style="margin:14px 0 0">Trag mindestens eine Ferienzeit ein, dann geht es weiter.</p>
-      <div class="nextrow"><button class="btn" type="button" data-step="2" id="to2">Weiter: Betreuung wählen</button><button class="btn ghost" type="button" id="showSample">Beispiel ansehen</button></div>
+      <div class="nextrow"><button class="btn primary" type="button" data-step="2" id="to2" hidden>Weiter: Betreuung wählen →</button><button class="btn ghost" type="button" id="showSample">Beispiel ansehen</button></div>
     </div>
 
     <div class="panel" id="s2" hidden>
@@ -293,7 +319,7 @@ function sample(){
   return s;
 }
 
-let state,step=1;const open=new Set(),pastOpen=new Set();
+let state,step=1,formOpen=false,justAdded=null;const open=new Set(),pastOpen=new Set();
 function save(){try{localStorage.setItem(K,JSON.stringify(state))}catch(e){}}
 function load(){
   try{
@@ -332,10 +358,19 @@ function renderSteps(){
   document.querySelectorAll('.stepnav button').forEach(b=>{const n=+b.dataset.step;
     b.disabled=n>1&&!has;
     if(n===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
-  $('to2').disabled=!has;$('needP').hidden=has;
+  $('to2').hidden=!has;$('showSample').hidden=has;
 }
+/* Schritt 1: Eingetragenes sichtbar abhaken; das leere Formular nur zeigen, wenn noch nichts da ist oder man weitere Ferien eintragen will. */
 function renderPeriodList(){
-  $('plist').innerHTML=sorted().map(p=>`<li><span>${esc(p.name)} <span class="note">${range(p.start,p.end)}</span></span><button class="x" type="button" data-delp="${esc(p.id)}" aria-label="${esc(p.name)} löschen">✕</button></li>`).join('');
+  const ps=sorted(),has=ps.length>0,showForm=!has||formOpen;
+  $('pdone').hidden=!has;
+  $('pcount').textContent=`Eingetragen (${ps.length})`;
+  $('plist').innerHTML=ps.map(p=>{const n=days(p).length;
+    return `<li class="${p.id===justAdded?'new':''}"><span class="pn"><span class="ck" aria-hidden="true">✓</span><span><b>${esc(p.name)}</b><span class="note">${range(p.start,p.end)} · ${n} ${n===1?'Tag':'Tage'}</span></span></span><button class="x" type="button" data-delp="${esc(p.id)}" aria-label="${esc(p.name)} löschen">✕</button></li>`}).join('');
+  const a=ps.find(p=>p.id===justAdded);
+  $('added').textContent=a?`✓ «${a.name}» ist eingetragen.`:'';
+  $('pform').hidden=!showForm;$('addMore').hidden=showForm;$('pcancel').hidden=!has;
+  $('formHead').textContent=has?'Weitere Ferienzeit':'Neue Ferienzeit';
 }
 function options(sel,mixed){
   const opt=(v,t)=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(t)}</option>`;
@@ -417,10 +452,10 @@ function render(){$('sampleBan').hidden=!state.sample;renderSteps();renderPeriod
 
 function weekByKey(wk){const[pid]=wk.split('|');const p=state.periods.find(x=>x.id===pid);return p&&weeks(p).find(w=>w.wk===wk)}
 document.addEventListener('click',e=>{
-  const s=e.target.closest('[data-step]');if(s&&!s.disabled){step=+s.dataset.step;render();$('planer').scrollIntoView({block:'start'});return}
+  const s=e.target.closest('[data-step]');if(s&&!s.disabled){step=+s.dataset.step;justAdded=null;render();$('planer').scrollIntoView({block:'start'});return}
   const pl=e.target.closest('[data-plan]');if(pl){step=2;render();const el=$('w-'+pl.dataset.plan);(el||$('planer')).scrollIntoView({block:'start'});return}
   const t=e.target.closest('[data-tog]');if(t){const wk=t.dataset.tog;if(open.has(wk))open.delete(wk);else open.add(wk);renderWeeks();document.querySelector(`[data-tog="${CSS.escape(wk)}"]`)?.focus();return}
-  const dp=e.target.closest('[data-delp]');if(dp){const id=dp.dataset.delp;const p=state.periods.find(x=>x.id===id);state.periods=state.periods.filter(x=>x.id!==id);
+  const dp=e.target.closest('[data-delp]');if(dp){const id=dp.dataset.delp;justAdded=null;const p=state.periods.find(x=>x.id===id);state.periods=state.periods.filter(x=>x.id!==id);
     if(p){const still=new Set(state.periods.flatMap(days));for(const k of days(p))if(!still.has(k))delete state.cover[k]}render();return}
   const dm=e.target.closest('[data-delm]');if(dm){const id=dm.dataset.delm;state.people=state.people.filter(p=>p.id!==id);for(const k in state.cover)if(state.cover[k]===id)delete state.cover[k];render()}
 });
@@ -439,7 +474,13 @@ $('pform').onsubmit=e=>{e.preventDefault();const a=$('pstart').value;const b=$('
   if(!a)return;
   if(b<a){$('pend').setCustomValidity('Der letzte Tag muss nach dem ersten liegen.');$('pend').reportValidity();return}
   if(!wdays(a,b).length){$('pend').setCustomValidity('Diese Zeit enthält keinen Werktag (Mo–Fr).');$('pend').reportValidity();return}
-  state.periods.push({id:'f'+Date.now(),name:$('pname').value.trim()||'Ferien',start:a,end:b});e.target.reset();render();$('pname').focus()};
+  const id='f'+Date.now();
+  state.periods.push({id,name:$('pname').value.trim()||'Ferien',start:a,end:b});e.target.reset();
+  justAdded=id;formOpen=false;render();
+  const li=$('plist').querySelector('li.new');if(li)li.scrollIntoView({block:'center',behavior:'smooth'});
+  $('addMore').focus({preventScroll:true})};
+$('addMore').onclick=()=>{formOpen=true;justAdded=null;renderPeriodList();$('pname').focus()};
+$('pcancel').onclick=()=>{formOpen=false;$('pform').reset();$('pend').setCustomValidity('');renderPeriodList()};
 $('mform').onsubmit=e=>{e.preventDefault();const n=$('mname').value.trim();if(!n)return;
   const own=state.people.filter(p=>p.group==='own').length;
   state.people.push({id:'p'+Date.now(),name:n,color:palette[own%palette.length],kind:'other',group:'own'});e.target.reset();render()};
@@ -447,8 +488,8 @@ const rename=(i,def)=>()=>{const p=parents()[i];if(p){p.name=$(i?'n2':'n1').valu
 $('n1').oninput=rename(0,'Elternteil 1');
 $('n2').oninput=rename(1,'Elternteil 2');
 
-$('showSample').onclick=()=>{state=sample();open.clear();step=3;render();$('planer').scrollIntoView({block:'start'})};
-$('emptyStart').onclick=()=>{state=empty();open.clear();step=1;render()};
+$('showSample').onclick=()=>{state=sample();open.clear();step=3;formOpen=false;justAdded=null;render();$('planer').scrollIntoView({block:'start'})};
+$('emptyStart').onclick=()=>{state=empty();open.clear();step=1;formOpen=false;justAdded=null;render()};
 
 function start(d){
   state=(d&&d.state)||load()||empty();
