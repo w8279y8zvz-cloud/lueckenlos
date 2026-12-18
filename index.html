@@ -102,7 +102,6 @@ nav .links{display:flex;gap:18px}
     <div><strong>13–14 Wochen</strong><p>Schulferien pro Jahr, je nach Kanton und Gemeinde.</p></div>
     <div><strong>4 Wochen</strong><p>gesetzlicher Ferienanspruch pro Elternteil, unter 20 Jahren 5 Wochen.</p></div>
     <div><strong>3–6 Wochen</strong><p>bleiben offen, selbst wenn beide Eltern ihre Ferien nacheinander beziehen und nie gemeinsam verreisen.</p></div>
-    <p class="src">Quellen: Ländervergleich der WKO Vorarlberg (Schweiz: rund 42 Sommerferientage und 56 Ferientage unter dem Jahr); Art. 329a OR. Die Lücke ist eine Rechnung, keine Erhebung.</p>
   </div>
 </section>
 
@@ -178,14 +177,6 @@ textarea{width:100%;min-height:160px;font:14px/1.4 ui-monospace,monospace;border
           <button class="btn ghost" type="button" id="resetSample">Beispiel laden</button>
           <button class="btn ghost" type="button" id="emptyStart">Leer neu beginnen</button>
         </div>
-        <h3 style="font-size:18px;margin-top:18px">Sichern und auf ein anderes Gerät übertragen</h3>
-        <p style="margin:0 0 10px">Kopiere den Sicherungscode, zum Beispiel in eine Notiz, und füge ihn auf dem anderen Gerät hier ein.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn ghost" type="button" id="backup">Sicherungscode kopieren</button>
-          <button class="btn ghost" type="button" id="restore">Sicherungscode laden</button>
-        </div>
-        <textarea id="backupBox" hidden aria-label="Sicherungscode" style="margin-top:10px"></textarea>
-        <p class="note" id="backupMsg" aria-live="polite"></p>
       </details>
     </div>
     <aside>
@@ -201,14 +192,9 @@ textarea{width:100%;min-height:160px;font:14px/1.4 ui-monospace,monospace;border
         <p class="note" style="margin:0">Familienferien zählen bei beiden Eltern.</p>
       </div>
       <div class="box">
-        <h3 style="font-size:20px">Plan teilen</h3>
-        <p style="margin:0 0 10px">Kopiere die Übersicht für den Familienchat oder die Grosseltern.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" type="button" id="copy">Übersicht kopieren</button>
           <button class="btn ghost" type="button" id="undo">Rückgängig</button>
         </div>
-        <p class="note" id="copyMsg" aria-live="polite"></p>
-        <textarea id="copyBox" hidden aria-label="Übersicht zum Kopieren"></textarea>
       </div>
     </aside>
   </div>
@@ -371,31 +357,10 @@ $('mform').onsubmit=e=>{e.preventDefault();const kind=$('mkind').value;
   state.people.push({id,name:$('mname').value.trim()||'Person',color,kind,budget:kind==='parent'?Math.max(0,+$('mbudget').value||0):null});
   state.brush=id;e.target.reset();$('mbudget').disabled=true;render()};
 
-function summary(){
-  const lines=['Ferienbetreuung (erstellt mit Lückenlos)',''];
-  for(const p of [...state.periods].sort((a,b)=>a.start.localeCompare(b.start))){
-    lines.push(`${p.name} (${short(p.start)}–${short(p.end)})`);
-    let run=null;const flush=()=>{if(run)lines.push(`  ${short(run.a)}${run.a!==run.b?'–'+short(run.b):''}: ${run.who}`);run=null};
-    for(const k of days(p)){const who=person(state.assign[k])?.name||'OFFEN';
-      if(run&&run.who===who)run.b=k;else{flush();run={a:k,b:k,who}}}
-    flush();lines.push('');
-  }
-  return lines.join('\n');
-}
-async function copyText(t,box,msg,ok){
-  try{await Promise.race([navigator.clipboard.writeText(t),new Promise((_,no)=>setTimeout(no,1500))]);$(msg).textContent=ok;$(box).hidden=true}
-  catch(err){$(box).hidden=false;$(box).value=t;$(box).select();$(msg).textContent='Markiere den Text und kopiere ihn von Hand.'}}
-$('copy').onclick=()=>copyText(summary(),'copyBox','copyMsg','Kopiert. Du kannst die Übersicht jetzt einfügen.');
 
 $('goSetup').onclick=()=>{$('setup').open=true;$('pname').focus()};
 $('showSample').onclick=()=>{state=sample();undo=[];render()};
 $('emptyStart').onclick=()=>{snap();state=empty();render()};
-$('backup').onclick=()=>copyText(JSON.stringify({lueckenlos:1,state}),'backupBox','backupMsg','Sicherungscode kopiert.');
-$('restore').onclick=()=>{const b=$('backupBox');
-  if(b.hidden||!b.value.trim()){b.hidden=false;b.value='';b.focus();$('backupMsg').textContent='Füge den Sicherungscode ein und tippe nochmals auf «Sicherungscode laden».';return}
-  try{const v=JSON.parse(b.value);const st=v.state||v;if(!Array.isArray(st.people)||!Array.isArray(st.periods)||typeof st.assign!=='object')throw 0;
-    snap();state=st;state.sample=false;b.hidden=true;b.value='';$('backupMsg').textContent='Plan geladen.';render()}
-  catch(err){$('backupMsg').textContent='Dieser Code ist ungültig.'}};
 
 function start(d){
   state=(d&&d.state)||load()||empty();
