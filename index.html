@@ -149,6 +149,12 @@ nav .links{display:flex;gap:18px}
 .togg:hover{border-color:var(--ink)}
 .drows{margin:2px 0 6px 14px;padding-left:12px;border-left:3px solid var(--line)}
 .drows .wrow{margin-top:6px;font-weight:600}
+.tag.todo{background:var(--line);color:var(--ink)}
+.unplanned{border-style:dashed}
+.nextlbl{display:block;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin-bottom:2px}
+.pastbox{margin-top:18px;border-top:2px solid var(--line);padding-top:10px}
+.pastbox>summary{font-weight:800;cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--soft)}
+.period{scroll-margin-top:80px}
 .btn:disabled,.stepnav button:disabled{opacity:.4;cursor:not-allowed}
 </style>
 <section id="planer" class="band">
@@ -287,7 +293,7 @@ function sample(){
   return s;
 }
 
-let state,step=1;const open=new Set();
+let state,step=1;const open=new Set(),pastOpen=new Set();
 function save(){try{localStorage.setItem(K,JSON.stringify(state))}catch(e){}}
 function load(){
   try{
@@ -339,8 +345,14 @@ function options(sel,mixed){
   return h;
 }
 const border=c=>{const ws=whoOf(c);return ws.length?esc(ws[0].color):'var(--gap)'};
-function renderWeeks(){
-  $('wlist').innerHTML=sorted().map(p=>`<div class="period"><header><h4>${esc(p.name)}</h4><span class="note">${range(p.start,p.end)}</span></header>`+
+/* Heute (lokal), für «vorbei». Über ?heute=YYYY-MM-DD zum Testen überschreibbar. */
+const TODAY=(()=>{const q=new URLSearchParams(location.search).get('heute');return /^\d{4}-\d{2}-\d{2}$/.test(q||'')?q:key(new Date())})();
+const isPast=p=>p.end<TODAY;
+const isPlanned=p=>days(p).some(k=>state.cover[k]);
+function split(){const ps=sorted();return {up:ps.filter(p=>!isPast(p)),past:ps.filter(isPast)}}
+
+function weekEditor(p){
+  return `<div class="period" id="w-${esc(p.id)}"><header><h4>${esc(p.name)}</h4><span class="note">${range(p.start,p.end)}</span></header>`+
     weeks(p).map(w=>{
       const vals=w.list.map(k=>state.cover[k]||'');const same=vals.every(x=>x===vals[0]);
       const f=w.list[0],l=w.list[w.list.length-1];
@@ -352,7 +364,12 @@ function renderWeeks(){
         if(isOpen)h+=`<div class="drows">`+w.list.map(k=>{const c=state.cover[k]||'';
           return `<div class="wrow"><span>${wdName(k)} ${short(k)}</span><select data-day="${k}" aria-label="Betreuung ${wdName(k)} ${short(k)}" style="border-color:${border(c)}">${options(c,false)}</select></div>`}).join('')+`</div>`;
       }
-      return h+`</div>`}).join('')+`</div>`).join('');
+      return h+`</div>`}).join('')+`</div>`;
+}
+function renderWeeks(){
+  const {up,past}=split();
+  $('wlist').innerHTML=(up.length?up.map(weekEditor).join(''):'<p class="note">Alle eingetragenen Ferien sind vorbei. Trag in Schritt 1 die nächsten Ferien ein.</p>')+
+    (past.length?`<details class="pastbox"${pastOpen.has('w')?' open':''} data-past="w"><summary>Vorbei (${past.length})</summary>${past.map(weekEditor).join('')}</details>`:'');
 }
 function renderPeople(){
   const [a,b]=parents();
@@ -360,25 +377,40 @@ function renderPeople(){
   if(b&&document.activeElement!==$('n2'))$('n2').value=b.name;
   $('mlist').innerHTML=state.people.filter(p=>p.group==='own').map(p=>`<li><span><i class="dot" style="background:${esc(p.color)}"></i>${esc(p.name)}</span><button class="x" type="button" data-delm="${esc(p.id)}" aria-label="${esc(p.name)} entfernen">✕</button></li>`).join('');
 }
+function card(p,dm,label){
+  const ds=days(p);
+  const head=(tag)=>`<header><h4>${label?`<span class="nextlbl">${label}</span>`:''}${esc(p.name)}</h4><span class="note">${range(p.start,p.end)} · ${ds.length} ${ds.length===1?'Tag':'Tage'}</span>${tag}</header>`;
+  if(!isPast(p)&&!isPlanned(p))
+    return `<article class="period unplanned">${head('<span class="tag todo">noch nicht geplant</span>')}<button class="btn ghost" type="button" data-plan="${esc(p.id)}" style="margin-top:10px;min-height:42px">Jetzt planen</button></article>`;
+  const gl=ds.filter(k=>!dm[k].length);
+  const rows=weeks(p).map(w=>{const m=parse(w.mon);
+    return `<div class="wk">`+[0,1,2,3,4].map(i=>{const d=new Date(m);d.setDate(m.getDate()+i);const k=key(d);
+      if(!w.list.includes(k))return `<span class="day out"></span>`;
+      const cv=dm[k];const lbl=`${WD[i]} ${d.getDate()}.${d.getMonth()+1}.`;
+      return cv.length?`<div class="day" style="background:${esc(cv[0].color)}" role="img" aria-label="${lbl}: ${esc(cv.map(x=>x.name).join(' und '))}">${d.getDate()}.<small>${esc(cv.map(x=>x.name).join(' + '))}</small></div>`
+                     :`<div class="day gap" role="img" aria-label="${lbl}: offen">${d.getDate()}.<small>offen</small></div>`}).join('')+`</div>`}).join('');
+  const opn=groups(gl).map(g=>range(g[0],g[g.length-1])).join(', ');
+  const tag=isPast(p)?'<span class="tag todo">vorbei</span>':`<span class="tag ${gl.length?'':'ok'}">${gl.length?gl.length+(gl.length===1?' Tag offen':' Tage offen'):'lückenlos'}</span>`;
+  return `<article class="period">${head(tag)}
+    ${gl.length&&!isPast(p)?`<p class="opens">Offen: ${esc(opn)}</p>`:''}
+    <div class="wk head">${WD.map(x=>`<span>${x}</span>`).join('')}</div>${rows}</article>`;
+}
 function renderResult(){
   const ps=sorted();if(!ps.length){$('result').innerHTML='';return}
-  const dm=dayMap();const all=Object.keys(dm);
+  const dm=dayMap();const {up,past}=split();
+  const planned=up.filter(isPlanned);const todo=up.length-planned.length;
+  const all=[...new Set(planned.flatMap(days))];
   const gaps=all.filter(k=>!dm[k].length).length;
-  const per=state.people.map(p=>({p,n:all.filter(k=>dm[k].some(x=>x.id===p.id)).length})).filter(x=>x.n>0);
-  let h=`<div class="big ${gaps?'':'ok'}">${gaps||'✓'}</div><div style="font-weight:800;font-size:20px">${gaps?(gaps===1?'Ferientag ohne Betreuung':'Ferientage ohne Betreuung'):'Lückenlos: jeder Ferientag ist abgedeckt'}</div>
-    <p class="note" style="margin:.4em 0 0">${all.length-gaps} von ${all.length} Ferientagen (Mo–Fr) sind abgedeckt.${per.length?' '+per.map(x=>`${esc(x.p.name)}: ${x.n} ${x.n===1?'Tag':'Tage'}`).join(', ')+'.':''}</p>`;
-  h+=ps.map(p=>{
-    const ds=days(p);const gl=ds.filter(k=>!dm[k].length);
-    const rows=weeks(p).map(w=>{const m=parse(w.mon);
-      return `<div class="wk">`+[0,1,2,3,4].map(i=>{const d=new Date(m);d.setDate(m.getDate()+i);const k=key(d);
-        if(!w.list.includes(k))return `<span class="day out"></span>`;
-        const cv=dm[k];const lbl=`${WD[i]} ${d.getDate()}.${d.getMonth()+1}.`;
-        return cv.length?`<div class="day" style="background:${esc(cv[0].color)}" role="img" aria-label="${lbl}: ${esc(cv.map(x=>x.name).join(' und '))}">${d.getDate()}.<small>${esc(cv.map(x=>x.name).join(' + '))}</small></div>`
-                       :`<div class="day gap" role="img" aria-label="${lbl}: offen">${d.getDate()}.<small>offen</small></div>`}).join('')+`</div>`}).join('');
-    const opn=groups(gl).map(g=>range(g[0],g[g.length-1])).join(', ');
-    return `<article class="period"><header><h4>${esc(p.name)}</h4><span class="note">${range(p.start,p.end)} · ${ds.length} ${ds.length===1?'Tag':'Tage'}</span><span class="tag ${gl.length?'':'ok'}">${gl.length?gl.length+(gl.length===1?' Tag offen':' Tage offen'):'lückenlos'}</span></header>
-      ${gl.length?`<p class="opens">Offen: ${esc(opn)}</p>`:''}
-      <div class="wk head">${WD.map(x=>`<span>${x}</span>`).join('')}</div>${rows}</article>`}).join('');
+  let h;
+  if(!up.length) h=`<div style="font-weight:800;font-size:20px">Alle eingetragenen Ferien sind vorbei.</div><p class="note" style="margin:.4em 0 0">Trag in Schritt 1 die nächsten Ferien ein.</p>`;
+  else if(!planned.length) h=`<div style="font-weight:800;font-size:20px">Noch nichts geplant.</div><p class="note" style="margin:.4em 0 0">Wähle in Schritt 2, wer betreut. Du kannst mit den nächsten Ferien beginnen und den Rest später planen.</p>`;
+  else{
+    const per=state.people.map(p=>({p,n:all.filter(k=>dm[k].some(x=>x.id===p.id)).length})).filter(x=>x.n>0);
+    h=`<div class="big ${gaps?'':'ok'}">${gaps||'✓'}</div><div style="font-weight:800;font-size:20px">${gaps?(gaps===1?'Ferientag ohne Betreuung':'Ferientage ohne Betreuung'):'Lückenlos: jeder geplante Ferientag ist abgedeckt'}</div>
+    <p class="note" style="margin:.4em 0 0">${all.length-gaps} von ${all.length} Tagen (Mo–Fr) in den geplanten Ferien sind abgedeckt.${per.length?' '+per.map(x=>`${esc(x.p.name)}: ${x.n} ${x.n===1?'Tag':'Tage'}`).join(', ')+'.':''}${todo?` ${todo===1?'Eine Ferienzeit ist':todo+' Ferienzeiten sind'} noch nicht geplant.`:''}</p>`;
+  }
+  h+=up.map((p,i)=>card(p,dm,i===0?'Als Nächstes':'')).join('');
+  if(past.length)h+=`<details class="pastbox"${pastOpen.has('r')?' open':''} data-past="r"><summary>Vorbei (${past.length})</summary>${past.map(p=>card(p,dm,'')).join('')}</details>`;
   $('result').innerHTML=h;
 }
 function render(){$('sampleBan').hidden=!state.sample;renderSteps();renderPeriodList();renderWeeks();renderPeople();renderResult();save()}
@@ -386,6 +418,7 @@ function render(){$('sampleBan').hidden=!state.sample;renderSteps();renderPeriod
 function weekByKey(wk){const[pid]=wk.split('|');const p=state.periods.find(x=>x.id===pid);return p&&weeks(p).find(w=>w.wk===wk)}
 document.addEventListener('click',e=>{
   const s=e.target.closest('[data-step]');if(s&&!s.disabled){step=+s.dataset.step;render();$('planer').scrollIntoView({block:'start'});return}
+  const pl=e.target.closest('[data-plan]');if(pl){step=2;render();const el=$('w-'+pl.dataset.plan);(el||$('planer')).scrollIntoView({block:'start'});return}
   const t=e.target.closest('[data-tog]');if(t){const wk=t.dataset.tog;if(open.has(wk))open.delete(wk);else open.add(wk);renderWeeks();document.querySelector(`[data-tog="${CSS.escape(wk)}"]`)?.focus();return}
   const dp=e.target.closest('[data-delp]');if(dp){const id=dp.dataset.delp;const p=state.periods.find(x=>x.id===id);state.periods=state.periods.filter(x=>x.id!==id);
     if(p){const still=new Set(state.periods.flatMap(days));for(const k of days(p))if(!still.has(k))delete state.cover[k]}render();return}
@@ -400,6 +433,7 @@ document.addEventListener('change',e=>{
     document.querySelector(`[data-day="${d.dataset.day}"]`)?.focus()}
 });
 
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.past){if(d.open)pastOpen.add(d.dataset.past);else pastOpen.delete(d.dataset.past)}},true);
 $('pend').oninput=()=>$('pend').setCustomValidity('');
 $('pform').onsubmit=e=>{e.preventDefault();const a=$('pstart').value;const b=$('pend').value||a;
   if(!a)return;
